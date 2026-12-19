@@ -1,0 +1,79 @@
+
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: ecommerce-mongodb
+    restart: unless-stopped
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - ecommerce-network
+
+  user-service:
+    build: ./backend/user-service
+    container_name: ecommerce-user-service
+    restart: unless-stopped
+    environment:
+      PORT: 3001
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce_users
+    depends_on:
+      - mongodb
+    networks:
+      - ecommerce-network
+
+  product-service:
+    build: ./backend/product-service
+    container_name: ecommerce-product-service
+    restart: unless-stopped
+    environment:
+      PORT: 3002
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce_products
+    depends_on:
+      - mongodb
+    networks:
+      - ecommerce-network
+
+  cart-service:
+    build: ./backend/cart-service
+    container_name: ecommerce-cart-service
+    restart: unless-stopped
+    environment:
+      PORT: 3003
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce_carts
+    depends_on:
+      - mongodb
+    networks:
+      - ecommerce-network
+
+  order-service:
+    build: ./backend/order-service
+    container_name: ecommerce-order-service
+    restart: unless-stopped
+    environment:
+      PORT: 3004
+      MONGODB_URI: mongodb://mongodb:27017/ecommerce_orders
+    depends_on:
+      - mongodb
+    networks:
+      - ecommerce-network
+
+  frontend:
+    build: ./frontend
+    container_name: ecommerce-frontend
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    depends_on:
+      - user-service
+      - product-service
+      - cart-service
+      - order-service
+    networks:
+      - ecommerce-network
+
+volumes:
+  mongodb_data:
+
+networks:
+  ecommerce-network:
+    driver: bridge
